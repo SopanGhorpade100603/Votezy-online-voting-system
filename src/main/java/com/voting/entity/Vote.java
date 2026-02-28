@@ -10,15 +10,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "vote")
 public class Vote {
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "vote_seq")
+	@SequenceGenerator(
+	        name = "vote_seq",
+	        sequenceName = "Vote_SEQ",
+	        initialValue = 1000,
+	        allocationSize = 1
+	)
 	private Long id;
 
 	@OneToOne

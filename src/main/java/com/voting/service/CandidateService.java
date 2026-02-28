@@ -5,8 +5,11 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.voting.email.service.CandidateProfileUpdateMailService;
+import com.voting.email.service.RegisterMailService;
 import com.voting.entity.Candidate;
 import com.voting.entity.Vote;
+import com.voting.exception.DuplicateResourceException;
 import com.voting.exception.ResourceNotFoundException;
 import com.voting.repository.CandidateRepository;
 
@@ -16,8 +19,24 @@ public class CandidateService {
 	@Autowired
 	private CandidateRepository candidateRepository;
 
+	@Autowired
+	private RegisterMailService registerMailService;
+
+	@Autowired
+	private CandidateProfileUpdateMailService candidateProfileUpdateMailService;
+
+	CandidateService(RegisterMailService registerMailService) {
+		this.registerMailService = registerMailService;
+	}
+
 	public Candidate addCandidate(Candidate candidate) {
-		return candidateRepository.save(candidate);
+		if (candidateRepository.existsByEmail(candidate.getEmail())) {
+			throw new DuplicateResourceException("Candidate with email id:: " + candidate.getEmail() + " already exists");
+		}
+		Candidate registerCandidate = candidateRepository.save(candidate);
+		registerMailService.sendRegistrationMail(registerCandidate.getEmail(), registerCandidate.getName(),
+				registerCandidate.getParty());
+		return registerCandidate;
 	}
 
 	public List<Candidate> getAllCandidate() {
@@ -41,8 +60,15 @@ public class CandidateService {
 		if (updatedCandidate.getParty() != null) {
 			candidate.setParty(updatedCandidate.getParty());
 		}
+		
+		if(updatedCandidate.getEmail() != null) {
+			candidate.setEmail(updatedCandidate.getEmail());
+		}
 
-		return candidateRepository.save(candidate);
+		Candidate update = candidateRepository.save(candidate);
+		candidateProfileUpdateMailService.sendProfileUpdateMail(update.getEmail(), update.getName(),
+				candidate.getEmail(), update.getParty());
+		return update;
 	}
 
 	public void deleteCandidate(Long id) {

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.voting.email.service.VoterCastVoteMailService;
 import com.voting.entity.Candidate;
 import com.voting.entity.Vote;
 import com.voting.entity.Voter;
@@ -25,6 +26,8 @@ public class VotingService {
 	private CandidateRepository candidateRepository;
 	@Autowired
 	private VoterRepository voterRepository;
+	@Autowired
+	private VoterCastVoteMailService castVoteMailService;
 
 	@Transactional
 	public Vote castVote(Long voterId, Long candidateId) {
@@ -46,6 +49,7 @@ public class VotingService {
 		vote.setVoter(voter);
 		vote.setCandidate(candidate);
 		voteRepository.save(vote);
+		castVoteMailService.sendVoteConfirmationMail(voter.getEmail(), voter.getName());
 
 		candidate.setVoteCount(candidate.getVoteCount() + 1);
 		candidateRepository.save(candidate);

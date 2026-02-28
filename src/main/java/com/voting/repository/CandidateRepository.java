@@ -9,4 +9,5 @@ import com.voting.entity.Candidate;
 public interface CandidateRepository extends JpaRepository<Candidate, Long> {
 
 	List<Candidate> findAllByOrderByVoteCountDesc();
+	public boolean existsByEmail(String email);
 }

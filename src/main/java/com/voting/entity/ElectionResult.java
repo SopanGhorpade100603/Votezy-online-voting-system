@@ -10,22 +10,31 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "election_Result")
 public class ElectionResult {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "vote_seq")
+	@SequenceGenerator(
+	        name = "vote_seq",
+	        sequenceName = "ElectionResult_SEQ",
+	        initialValue = 1000,
+	        allocationSize = 1
+	)
 	private Long id;
 
 	
 	@NotBlank(message = "election name is required")
-	@Column(name = "electionname")
+	@Column(name = "electionname",length = 30)
 	private String electionName;
 
 	private int totalVotes;

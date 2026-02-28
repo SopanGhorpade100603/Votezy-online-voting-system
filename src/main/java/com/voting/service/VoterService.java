@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.voting.email.service.RegisterMailService;
 import com.voting.entity.Candidate;
 import com.voting.entity.Vote;
 import com.voting.entity.Voter;
@@ -22,12 +23,17 @@ public class VoterService {
 	private VoterRepository voterRepository;
 	@Autowired
 	private CandidateRepository candidateRepository;
+	@Autowired
+	private RegisterMailService registerMailService;
+	
 
 	public Voter registerVoter(Voter voter) {
 		if (voterRepository.existsByEmail(voter.getEmail())) {
 			throw new DuplicateResourceException("voter with email id:: " + voter.getEmail() + " already exists");
 		}
-		return voterRepository.save(voter);
+		 Voter save = voterRepository.save(voter);
+		 registerMailService.sendRegistrationMail(save.getEmail(), save.getName(), " ");
+		 return save;
 	}
 
 	public List<Voter> getAllVoter() {
